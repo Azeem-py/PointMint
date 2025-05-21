@@ -12,11 +12,13 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ErrorFactory } from '../../common/errors/error.factory';
 import { UserRole } from 'src/common/role.enum';
+import { Public } from 'src/common/decorators/public.decorator';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @Public()
   @Post('/create-admin')
   async createAdmin(@Body() createUserDto: CreateUserDto) {
     const { email, password, confirm_password } = createUserDto;

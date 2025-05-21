@@ -10,6 +10,7 @@ import { User } from '../users/entities/user.entity';
 import { HashService } from 'src/common/hash/hash.service';
 import { APIKeyService } from './key.service';
 import { APIKey } from './entities/api-keys.entity';
+import { JwtStrategy } from 'src/common/strategies/jwt.strategy';
 
 @Module({
   imports: [
@@ -27,6 +28,12 @@ import { APIKey } from './entities/api-keys.entity';
     TypeOrmModule.forFeature([User, APIKey]),
   ],
   controllers: [AuthController],
-  providers: [AuthService, UsersService, HashService, APIKeyService],
+  providers: [
+    AuthService,
+    UsersService,
+    HashService,
+    APIKeyService,
+    JwtStrategy,
+  ],
 })
 export class AuthModule {}
