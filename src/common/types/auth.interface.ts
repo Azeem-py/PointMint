@@ -1,5 +1,5 @@
 export interface createTokenInterface {
-  id: string;
+  sub: string;
   email: string;
   role: string;
 }

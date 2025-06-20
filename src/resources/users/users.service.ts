@@ -36,10 +36,11 @@ export class UsersService {
     const user = this.userRepository.create({
       ...createUserDto,
       password: hashed,
-      role: UserRole.ADMIN,
+      role: UserRole.SUPER_ADMIN,
       isActive: true,
     });
     await this.userRepository.save(user);
+    delete user.password;
     return user;
   }
 
@@ -53,6 +54,7 @@ export class UsersService {
   }
 
   async findOne(id: string) {
+    console.log('finding user with id ', id);
     const user = await this.userRepository.findOne({ where: { id } });
     return user;
   }

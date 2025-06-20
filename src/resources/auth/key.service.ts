@@ -31,6 +31,14 @@ export class APIKeyService {
     return apiKeyEntry.key;
   }
 
+  async checkApiKey(key: string) {
+    const api_key = await this.apikeyRepo.exists({
+      where: { key, revoke: false },
+    });
+
+    return api_key;
+  }
+
   async revokeAPIKey(apiKey: APIKey) {
     apiKey.revoke = true;
     await this.apikeyRepo.save(apiKey);

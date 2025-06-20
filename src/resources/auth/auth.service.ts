@@ -30,6 +30,7 @@ export class AuthService {
 
   createToken(payload: createTokenInterface) {
     if (payload) {
+      console.log('createToken', payload);
       const accessToken = this.jwtService.sign(payload, {
         expiresIn: '15m',
       });
@@ -45,7 +46,7 @@ export class AuthService {
     }
   }
 
-  async adminLogin(payload: createTokenInterface) {
-    return this.createToken({ ...payload, role: UserRole.ADMIN });
+  async createLogin(payload: createTokenInterface) {
+    return this.createToken({ ...payload });
   }
 }

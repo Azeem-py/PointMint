@@ -13,11 +13,22 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { ErrorFactory } from '../../common/errors/error.factory';
 import { UserRole } from 'src/common/role.enum';
 import { Public } from 'src/common/decorators/public.decorator';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 
+@ApiTags('users')
+@ApiBearerAuth()
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @ApiOperation({ summary: 'Create an admin user' })
+  @ApiResponse({ status: 201, description: 'Admin user created successfully.' })
+  @ApiResponse({ status: 400, description: 'Bad Request.' })
   @Public()
   @Post('/create-admin')
   async createAdmin(@Body() createUserDto: CreateUserDto) {
@@ -30,21 +41,32 @@ export class UsersController {
     return this.usersService.createAdmin(data);
   }
 
+  @ApiOperation({ summary: 'Get all users' })
+  @ApiResponse({ status: 200, description: 'List of users.' })
   @Get()
   findAll() {
     return this.usersService.findAll();
   }
 
+  @ApiOperation({ summary: 'Get a user by ID' })
+  @ApiResponse({ status: 200, description: 'User found.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
   }
 
+  @ApiOperation({ summary: 'Update a user by ID' })
+  @ApiResponse({ status: 200, description: 'User updated.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(+id, updateUserDto);
   }
 
+  @ApiOperation({ summary: 'Delete a user by ID' })
+  @ApiResponse({ status: 200, description: 'User deleted.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.usersService.remove(+id);

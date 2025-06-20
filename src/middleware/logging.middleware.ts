@@ -13,10 +13,10 @@ export class LoggingMiddleware implements NestMiddleware {
       `Incoming Request: ${method} ${originalUrl} - ${userAgent} ${ip}`,
     );
 
-    if (Object.keys(body).length > 0) {
+    if (body && typeof body === 'object' && Object.keys(body).length > 0) {
       this.logger.debug(`Request Body: ${JSON.stringify(body)}`);
     }
 
     next();
   }
-} 
+}
