@@ -9,6 +9,7 @@ import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import { LoggingMiddleware } from './middleware/logging.middleware';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './resources/auth/auth.module';
+import { BusinessModule } from './resources/business/business.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { AuthModule } from './resources/auth/auth.module';
 
     UsersModule,
     AuthModule,
+    BusinessModule,
   ],
   controllers: [AppController],
   providers: [

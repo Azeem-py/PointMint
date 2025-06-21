@@ -8,9 +8,8 @@ import { UsersService } from '../users/users.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../users/entities/user.entity';
 import { HashService } from 'src/common/hash/hash.service';
-import { APIKeyService } from './key.service';
-import { APIKey } from './entities/api-keys.entity';
 import { JwtStrategy } from 'src/common/strategies/jwt.strategy';
+import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
@@ -25,15 +24,10 @@ import { JwtStrategy } from 'src/common/strategies/jwt.strategy';
         },
       }),
     }),
-    TypeOrmModule.forFeature([User, APIKey]),
+    TypeOrmModule.forFeature([User]),
+    UsersModule,
   ],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    UsersService,
-    HashService,
-    APIKeyService,
-    JwtStrategy,
-  ],
+  providers: [AuthService, HashService, JwtStrategy],
 })
 export class AuthModule {}

@@ -1,17 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateBusinessUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { HashService } from 'src/common/hash/hash.service';
 import { UserRole } from 'src/common/role.enum';
+import { Business } from '../business/entities/business.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Business)
+    private businessRepo: Repository<Business>,
 
     private readonly hashService: HashService,
   ) {}
@@ -30,16 +33,21 @@ export class UsersService {
     }
   }
 
-  async createAdmin(createUserDto: CreateUserDto) {
-    const { password } = createUserDto;
+  async createBusiness(createBusinessDto: CreateBusinessUserDto) {
+    const { password, email, name } = createBusinessDto;
     const hashed = await this.hashService.hashPassword(password);
     const user = this.userRepository.create({
-      ...createUserDto,
+      email,
       password: hashed,
-      role: UserRole.SUPER_ADMIN,
+      role: UserRole.ADMIN,
       isActive: true,
+      business: {
+        name,
+      },
     });
     await this.userRepository.save(user);
+    // const business = this.businessRepo.create({ name, user });
+    // await this.businessRepo.save(business);
     delete user.password;
     return user;
   }

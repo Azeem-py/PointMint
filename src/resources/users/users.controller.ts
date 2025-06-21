@@ -8,7 +8,7 @@ import {
   Delete,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateBusinessUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ErrorFactory } from '../../common/errors/error.factory';
 import { UserRole } from 'src/common/role.enum';
@@ -26,19 +26,25 @@ import {
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @ApiOperation({ summary: 'Create an admin user' })
-  @ApiResponse({ status: 201, description: 'Admin user created successfully.' })
+  @ApiOperation({ summary: 'Create a business user' })
+  @ApiResponse({
+    status: 201,
+    description: 'Business user created successfully.',
+  })
   @ApiResponse({ status: 400, description: 'Bad Request.' })
   @Public()
-  @Post('/create-admin')
-  async createAdmin(@Body() createUserDto: CreateUserDto) {
-    const { email, password, confirm_password } = createUserDto;
+  @Post('/create-business')
+  async createBusiness(@Body() createBusinessDto: CreateBusinessUserDto) {
+    const { email, password, confirm_password } = createBusinessDto;
     const emailExists = await this.usersService.checkEmailExists(email);
     if (emailExists) throw ErrorFactory.existingEmail();
     if (password !== confirm_password)
       throw ErrorFactory.passwordsFieldMismatch();
-    const data: CreateUserDto = { ...createUserDto, role: UserRole.ADMIN };
-    return this.usersService.createAdmin(data);
+    const data: CreateBusinessUserDto = {
+      ...createBusinessDto,
+      role: UserRole.ADMIN,
+    };
+    return this.usersService.createBusiness(data);
   }
 
   @ApiOperation({ summary: 'Get all users' })

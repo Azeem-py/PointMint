@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/mapped-types';
-import { CreateUserDto } from './create-user.dto';
-import { ApiPropertyOptional, ApiExtraModels } from '@nestjs/swagger';
+import { CreateBusinessUserDto } from './create-user.dto';
+import { ApiExtraModels } from '@nestjs/swagger';
 
 @ApiExtraModels()
-export class UpdateUserDto extends PartialType(CreateUserDto) {}
+export class UpdateUserDto extends PartialType(CreateBusinessUserDto) {}

@@ -9,22 +9,14 @@ import {
 import { UserRole } from 'src/common/role.enum';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class CreateUserDto {
+export class CreateBusinessUserDto {
   @ApiProperty({
-    example: 'John',
-    description: 'First name of the user',
+    example: 'Demo Hub plc',
+    description: 'The name of your business',
   })
   @IsString()
   @IsNotEmpty()
-  firstName: string;
-
-  @ApiProperty({
-    example: 'Doe',
-    description: 'Last name of the user',
-  })
-  @IsString()
-  @IsNotEmpty()
-  lastName: string;
+  name: string;
 
   @ApiProperty({
     example: 'john.doe@example.com',
