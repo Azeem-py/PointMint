@@ -32,7 +32,7 @@ export class AuthService {
     if (payload) {
       console.log('createToken', payload);
       const accessToken = this.jwtService.sign(payload, {
-        expiresIn: '15m',
+        expiresIn: '30m',
       });
 
       const refreshToken = this.jwtService.sign(payload, {

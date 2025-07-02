@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateBusinessUserDto } from './dto/create-user.dto';
@@ -19,6 +20,7 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { CreateStaffDto } from '../staff/dto/create-staff.dto';
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -40,11 +42,32 @@ export class UsersController {
     if (emailExists) throw ErrorFactory.existingEmail();
     if (password !== confirm_password)
       throw ErrorFactory.passwordsFieldMismatch();
-    const data: CreateBusinessUserDto = {
-      ...createBusinessDto,
-      role: UserRole.ADMIN,
-    };
-    return this.usersService.createBusiness(data);
+
+    return this.usersService.createBusiness(createBusinessDto);
+  }
+
+  @ApiOperation({ summary: 'Create a staff user' })
+  @ApiResponse({
+    status: 201,
+    description: 'Staff user created successfully.',
+  })
+  @ApiResponse({ status: 400, description: 'Bad Request.' })
+  @Post('/create-staff')
+  async createStaff(@Body() createStaffDto: CreateStaffDto, @Req() request) {
+    const { email } = createStaffDto;
+    const emailExists = await this.usersService.checkEmailExists(email);
+    if (emailExists) throw ErrorFactory.existingEmail();
+
+    const userId = request.user.id;
+    console.log(userId);
+    const user = await this.usersService.findOneBusinessUser(userId);
+    console.log(user);
+    const { business } = user;
+    console.log(business);
+
+    if (!business) throw ErrorFactory.businessError();
+
+    return this.usersService.createStaff(createStaffDto, business);
   }
 
   @ApiOperation({ summary: 'Get all users' })

@@ -41,8 +41,17 @@ export class AuthController {
     );
     if (!validPassword) throw ErrorFactory.invalidCredentials();
 
-    const { id, role } = user;
+    const {
+      id,
+      role,
+      business: { id: businessId },
+    } = user;
 
-    return this.authService.createLogin({ sub: id, role, email });
+    return this.authService.createLogin({
+      sub: id,
+      role,
+      email,
+      entityId: businessId,
+    });
   }
 }

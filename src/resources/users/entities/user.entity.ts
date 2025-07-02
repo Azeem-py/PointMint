@@ -1,7 +1,8 @@
 import { Column, Entity, JoinColumn, OneToOne } from 'typeorm';
 import { AbstractBaseEntity } from '../../../database/entities/base.entity';
 import { UserRole } from '../../../common/role.enum';
-import { Business } from 'src/resources/business/entities/business.entity';
+import { Business } from '../../business/entities/business.entity';
+import { Staff } from '../../staff/entities/staff.entity';
 
 @Entity('users')
 export class User extends AbstractBaseEntity {
@@ -20,9 +21,17 @@ export class User extends AbstractBaseEntity {
   @OneToOne(() => Business, (business) => business.user, {
     cascade: true,
     onDelete: 'CASCADE',
+    nullable: true,
   })
   @JoinColumn()
-  business: Business;
+  business?: Business | null;
+
+  @OneToOne(() => Staff, (staff) => staff.user, {
+    cascade: true,
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
+  staff?: Staff | null;
 
   @Column({ select: false })
   password: string;

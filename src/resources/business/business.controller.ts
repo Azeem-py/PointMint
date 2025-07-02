@@ -27,7 +27,7 @@ export class BusinessController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.businessService.findOne(+id);
+    return this.businessService.findOne(id);
   }
 
   @Patch(':id')

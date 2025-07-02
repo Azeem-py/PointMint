@@ -10,6 +10,8 @@ import { LoggingMiddleware } from './middleware/logging.middleware';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './resources/auth/auth.module';
 import { BusinessModule } from './resources/business/business.module';
+import { StaffModule } from './resources/staff/staff.module';
+import { RewardModule } from './resources/reward/reward.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { BusinessModule } from './resources/business/business.module';
     UsersModule,
     AuthModule,
     BusinessModule,
+    StaffModule,
+    RewardModule,
   ],
   controllers: [AppController],
   providers: [

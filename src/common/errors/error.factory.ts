@@ -9,4 +9,8 @@ export const ErrorFactory = {
     new BadRequestException('Invalid email or password'),
   permissionError: () =>
     new BadRequestException("You don't permisison to get an API Key"),
+  businessError: () =>
+    new BadRequestException(
+      'Sorry, something happened while fetching your business',
+    ),
 };

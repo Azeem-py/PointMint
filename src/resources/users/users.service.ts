@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { HashService } from 'src/common/hash/hash.service';
 import { UserRole } from 'src/common/role.enum';
 import { Business } from '../business/entities/business.entity';
+import { CreateStaffDto } from '../staff/dto/create-staff.dto';
 
 @Injectable()
 export class UsersService {
@@ -46,8 +47,24 @@ export class UsersService {
       },
     });
     await this.userRepository.save(user);
-    // const business = this.businessRepo.create({ name, user });
-    // await this.businessRepo.save(business);
+    delete user.password;
+    return user;
+  }
+
+  async createStaff(createBusinessDto: CreateStaffDto, business: Business) {
+    const { password, email, name } = createBusinessDto;
+    const hashed = await this.hashService.hashPassword(password);
+    const user = this.userRepository.create({
+      email,
+      password: hashed,
+      role: UserRole.STAFF,
+      isActive: true,
+      staff: {
+        name,
+        business,
+      },
+    });
+    await this.userRepository.save(user);
     delete user.password;
     return user;
   }
@@ -57,13 +74,23 @@ export class UsersService {
   }
 
   async findOneByEmail(email: string) {
-    const user = await this.userRepository.findOne({ where: { email } });
+    const user = await this.userRepository.findOne({
+      where: { email },
+      relations: ['business', 'staff'],
+    });
     return user;
   }
 
   async findOne(id: string) {
-    console.log('finding user with id ', id);
     const user = await this.userRepository.findOne({ where: { id } });
+    return user;
+  }
+
+  async findOneBusinessUser(id: string) {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      relations: ['business'],
+    });
     return user;
   }
 
