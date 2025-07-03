@@ -1,0 +1,40 @@
+import { Business } from '../../business/entities/business.entity';
+import { AbstractBaseEntity } from '../../../database/entities/base.entity';
+import { Reward } from '../../reward/entities/reward.entity';
+import {
+  Column,
+  Entity,
+  ManyToMany,
+  JoinTable,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
+
+@Entity('Campaigns')
+export class Campaign extends AbstractBaseEntity {
+  @Column()
+  name: string;
+
+  @Column({ type: 'text' })
+  description: string;
+
+  @Column({ type: 'text' })
+  instruction: string;
+
+  @Column({ type: 'timestamp' })
+  startDate: Date;
+
+  @Column({ default: '#3b82f6' })
+  primaryColor: string;
+
+  @Column({ default: '#1e40af' })
+  secondaryColor: string;
+
+  @ManyToMany(() => Reward, (reward) => reward.campaigns)
+  @JoinTable()
+  rewards: Reward[];
+
+  @ManyToOne(() => Business, { cascade: false })
+  @JoinColumn()
+  business: Business;
+}

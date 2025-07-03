@@ -1,7 +1,8 @@
-import { Staff } from 'src/resources/staff/entities/staff.entity';
+import { Staff } from '../../staff/entities/staff.entity';
 import { AbstractBaseEntity } from '../../../database/entities/base.entity';
 import { User } from '../../users/entities/user.entity';
 import { Entity, OneToOne, Column, JoinColumn, OneToMany } from 'typeorm';
+import { Reward } from '../../reward/entities/reward.entity';
 
 @Entity('business')
 export class Business extends AbstractBaseEntity {
@@ -15,4 +16,10 @@ export class Business extends AbstractBaseEntity {
     onDelete: 'CASCADE',
   })
   staffs: Staff[];
+
+  @OneToMany(() => Reward, (reward) => reward.business, {
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
+  rewards: Reward[];
 }

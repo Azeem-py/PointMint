@@ -59,11 +59,8 @@ export class UsersController {
     if (emailExists) throw ErrorFactory.existingEmail();
 
     const userId = request.user.id;
-    console.log(userId);
     const user = await this.usersService.findOneBusinessUser(userId);
-    console.log(user);
     const { business } = user;
-    console.log(business);
 
     if (!business) throw ErrorFactory.businessError();
 

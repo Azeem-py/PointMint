@@ -12,6 +12,7 @@ import { AuthModule } from './resources/auth/auth.module';
 import { BusinessModule } from './resources/business/business.module';
 import { StaffModule } from './resources/staff/staff.module';
 import { RewardModule } from './resources/reward/reward.module';
+import { CampaignModule } from './resources/campaign/campaign.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { RewardModule } from './resources/reward/reward.module';
     BusinessModule,
     StaffModule,
     RewardModule,
+    CampaignModule,
   ],
   controllers: [AppController],
   providers: [
