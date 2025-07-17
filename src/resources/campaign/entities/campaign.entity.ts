@@ -24,11 +24,17 @@ export class Campaign extends AbstractBaseEntity {
   @Column({ type: 'timestamp' })
   startDate: Date;
 
+  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  endDate: Date;
+
   @Column({ default: '#3b82f6' })
   primaryColor: string;
 
   @Column({ default: '#1e40af' })
   secondaryColor: string;
+
+  @Column({ default: true })
+  isActive: boolean;
 
   @ManyToMany(() => Reward, (reward) => reward.campaigns)
   @JoinTable()

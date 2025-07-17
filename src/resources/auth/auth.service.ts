@@ -30,7 +30,6 @@ export class AuthService {
 
   createToken(payload: createTokenInterface) {
     if (payload) {
-      console.log('createToken', payload);
       const accessToken = this.jwtService.sign(payload, {
         expiresIn: '30m',
       });

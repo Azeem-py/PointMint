@@ -11,6 +11,7 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { UserRole } from 'src/common/role.enum';
 
 @ApiTags('auth')
 @ApiBearerAuth()
@@ -22,18 +23,17 @@ export class AuthController {
     private readonly userService: UsersService,
   ) {}
 
-  @ApiOperation({ summary: 'Authenticate as admin' })
+  @ApiOperation({ summary: 'Authenticate as user' })
   @ApiResponse({
     status: 201,
-    description: 'Admin authenticated successfully.',
+    description: 'User authenticated successfully.',
   })
   @ApiResponse({ status: 400, description: 'Invalid credentials.' })
   @Public()
-  @Post('admin')
+  @Post('')
   async create(@Body() createAuthDto: CreateAuthDto) {
     const { email, password } = createAuthDto;
     const user = await this.userService.findOneByEmail(email);
-    console.log(user);
     if (!user) throw ErrorFactory.invalidCredentials();
     const validPassword = await this.authService.comparePassword(
       password,
@@ -41,17 +41,28 @@ export class AuthController {
     );
     if (!validPassword) throw ErrorFactory.invalidCredentials();
 
-    const {
-      id,
-      role,
-      business: { id: businessId },
-    } = user;
+    const { id, role } = user;
+    let entityId;
+
+    if (user.role === UserRole.ADMIN) entityId = user.business.id;
+    else if (user.role === UserRole.STAFF) entityId = user.staff.id;
 
     return this.authService.createLogin({
       sub: id,
       role,
       email,
-      entityId: businessId,
+      entityId,
     });
+  }
+
+  async staffLogin(@Body() payload: CreateAuthDto) {
+    const { email, password } = payload;
+    const user = await this.userService.findOneByEmail(email);
+    if (!user) throw ErrorFactory.invalidCredentials();
+    const validPassword = await this.authService.comparePassword(
+      password,
+      email,
+    );
+    if (!validPassword) throw ErrorFactory.invalidCredentials();
   }
 }

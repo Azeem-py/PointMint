@@ -28,12 +28,49 @@ export class CampaignService {
     return campaign;
   }
 
-  findAll() {
-    return `This action returns all campaign`;
+  async findAllByBusiness(
+    businessId: string,
+    page: number = 1,
+    limit: number | string = 10,
+  ) {
+    const isAll = limit === 0 || limit === 'all';
+    const pageNum = Number(page) || 1;
+    const limitNum = limit === 'all' ? 0 : Number(limit) || 10;
+
+    let data: Campaign[], total: number;
+
+    if (isAll) {
+      data = await this.campaignRepository.find({
+        where: { business: { id: businessId } },
+        order: { created_at: 'DESC' },
+      });
+      total = data.length;
+    } else {
+      [data, total] = await this.campaignRepository.findAndCount({
+        where: { business: { id: businessId } },
+        relations: ['rewards'],
+        order: { created_at: 'DESC' },
+        skip: (pageNum - 1) * limitNum,
+        take: limitNum,
+      });
+    }
+
+    const nextPage = !isAll && pageNum * limitNum < total ? pageNum + 1 : null;
+
+    return {
+      data,
+      currentPage: pageNum,
+      nextPage: isAll ? null : nextPage,
+      total,
+    };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} campaign`;
+  async findOne(id: string) {
+    const campaign = await this.campaignRepository.findOne({
+      where: { id },
+      relations: ['rewards', 'business'],
+    });
+    return campaign;
   }
 
   update(id: number, updateCampaignDto: UpdateCampaignDto) {

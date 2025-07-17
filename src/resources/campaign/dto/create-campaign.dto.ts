@@ -37,6 +37,15 @@ export class CreateCampaignDto {
   startDate: Date;
 
   @ApiProperty({
+    description: 'End date of the campaign',
+    example: '2024-08-01T00:00:00Z',
+    type: String,
+    format: 'date-time',
+  })
+  @IsDateString()
+  endDate: Date;
+
+  @ApiProperty({
     description: 'Primary color for the campaign',
     example: '#FF5733',
   })

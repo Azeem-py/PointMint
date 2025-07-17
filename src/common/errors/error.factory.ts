@@ -13,4 +13,8 @@ export const ErrorFactory = {
     new BadRequestException(
       'Sorry, something happened while fetching your business',
     ),
+  campaignError: () =>
+    new BadRequestException(
+      'Sorry, something happened while fetching your campaign',
+    ),
 };

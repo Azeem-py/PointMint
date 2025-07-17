@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Req,
+  Query,
 } from '@nestjs/common';
 import { CampaignService } from './campaign.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
@@ -18,7 +19,10 @@ import {
   ApiResponse,
   ApiBody,
   ApiBearerAuth,
+  ApiQuery,
 } from '@nestjs/swagger';
+import { Public } from 'src/common/decorators/public.decorator';
+import { Campaign } from './entities/campaign.entity';
 
 @Controller('campaign')
 @ApiBearerAuth()
@@ -48,14 +52,52 @@ export class CampaignController {
     return this.campaignService.create(createCampaignDto, business);
   }
 
-  @Get()
-  findAll() {
-    return this.campaignService.findAll();
+  @ApiOperation({ summary: 'Get all campaigns for the authenticated business' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of campaigns returned successfully.',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default: 1)',
+    example: 1,
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: String,
+    description:
+      "Number of items per page (default: 10). Use 'all' to fetch all.",
+    example: 10,
+  })
+  @Get('/business')
+  findAllByBusiness(
+    @Req() request,
+    @Query('page') page: number = 1,
+    @Query('limit') limit: string | number = 10,
+  ) {
+    const userId = request.user.entityId;
+    return this.campaignService.findAllByBusiness(userId, page, limit);
   }
 
+  @ApiOperation({ summary: 'Get a campaign by its ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Campaign returned successfully.',
+    type: Campaign,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid campaign ID or campaign not found.',
+  })
   @Get(':id')
+  @Public()
   findOne(@Param('id') id: string) {
-    return this.campaignService.findOne(+id);
+    if (!id) throw ErrorFactory.campaignError();
+
+    return this.campaignService.findOne(id);
   }
 
   @Patch(':id')
