@@ -21,7 +21,20 @@ export class BusinessService {
   }
 
   async findOne(id: string) {
-    const business = await this.businessRepository.findOne({ where: { id } });
+    const business = await this.businessRepository.findOne({
+      where: { id },
+    });
+    return business;
+  }
+
+  async findBusinessFromStaff(staffId: string) {
+    console.log(staffId);
+    const business = await this.businessRepository
+      .createQueryBuilder('business')
+      .leftJoin('business.staffs', 'staff')
+      .where('staff.id = :staffId', { staffId })
+      .leftJoinAndSelect('business.user', 'user')
+      .getOne();
     return business;
   }
 

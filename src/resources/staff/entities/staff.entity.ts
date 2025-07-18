@@ -9,7 +9,7 @@ export class Staff extends AbstractBaseEntity {
   @JoinColumn()
   user: User;
 
-  @ManyToOne(() => Business, { cascade: false })
+  @ManyToOne(() => Business, (business) => business.staffs, { cascade: false })
   @JoinColumn()
   business: Business;
 

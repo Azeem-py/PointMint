@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { Campaign } from './entities/campaign.entity';
-import { Repository } from 'typeorm';
+import { Repository, MoreThan } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Business } from '../business/entities/business.entity';
 import { Reward } from '../reward/entities/reward.entity';
@@ -30,6 +30,7 @@ export class CampaignService {
 
   async findAllByBusiness(
     businessId: string,
+    isActive?: boolean,
     page: number = 1,
     limit: number | string = 10,
   ) {
@@ -40,14 +41,31 @@ export class CampaignService {
     let data: Campaign[], total: number;
 
     if (isAll) {
-      data = await this.campaignRepository.find({
-        where: { business: { id: businessId } },
-        order: { created_at: 'DESC' },
-      });
-      total = data.length;
+      if (isActive) {
+        data = await this.campaignRepository.find({
+          where: {
+            business: { id: businessId },
+            isActive,
+            endDate: MoreThan(new Date()),
+          },
+          order: { created_at: 'DESC' },
+        });
+        total = data.length;
+      } else {
+        data = await this.campaignRepository.find({
+          where: {
+            business: { id: businessId },
+          },
+          order: { created_at: 'DESC' },
+        });
+        total = data.length;
+      }
     } else {
       [data, total] = await this.campaignRepository.findAndCount({
-        where: { business: { id: businessId } },
+        where: {
+          business: { id: businessId },
+          endDate: MoreThan(new Date()),
+        },
         relations: ['rewards'],
         order: { created_at: 'DESC' },
         skip: (pageNum - 1) * limitNum,

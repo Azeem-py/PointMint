@@ -35,6 +35,16 @@ export class StaffService {
     };
   }
 
+  async getStaffBusiness(staffId: string) {
+    const staff = await this.staffRepository.findOne({
+      where: { id: staffId },
+      relations: ['business', 'user'],
+    });
+    console.log(staff);
+    // const business = staff?.business;
+    return staff;
+  }
+
   findOne(id: number) {
     return `This action returns a #${id} staff`;
   }

@@ -58,6 +58,13 @@ export class CampaignController {
     description: 'List of campaigns returned successfully.',
   })
   @ApiQuery({
+    name: 'business Id',
+    required: false,
+    type: String,
+    description: 'Business id',
+    example: 2323 - 23089940 - 2320830,
+  })
+  @ApiQuery({
     name: 'page',
     required: false,
     type: Number,
@@ -75,11 +82,18 @@ export class CampaignController {
   @Get('/business')
   findAllByBusiness(
     @Req() request,
+    @Query('businessId') businessId: string,
+    @Query('isActive') isActive: boolean,
     @Query('page') page: number = 1,
     @Query('limit') limit: string | number = 10,
   ) {
     const userId = request.user.entityId;
-    return this.campaignService.findAllByBusiness(userId, page, limit);
+    return this.campaignService.findAllByBusiness(
+      businessId || userId,
+      isActive,
+      page,
+      limit,
+    );
   }
 
   @ApiOperation({ summary: 'Get a campaign by its ID' })

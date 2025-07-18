@@ -47,12 +47,13 @@ export class RewardController {
   @Get('/business')
   findAllByBusiness(
     @Req() request,
+    @Query('businessId') businessId: string,
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
   ) {
     const userId = request.user.entityId;
     return this.rewardService.findAllByBusiness(
-      userId,
+      businessId || userId,
       Number(page),
       Number(limit),
     );

@@ -34,7 +34,8 @@ export class AuthController {
   async create(@Body() createAuthDto: CreateAuthDto) {
     const { email, password } = createAuthDto;
     const user = await this.userService.findOneByEmail(email);
-    if (!user) throw ErrorFactory.invalidCredentials();
+    if (!user || user.role !== createAuthDto.role)
+      throw ErrorFactory.invalidCredentials();
     const validPassword = await this.authService.comparePassword(
       password,
       email,

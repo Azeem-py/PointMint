@@ -8,11 +8,15 @@ import {
   Delete,
   Req,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { StaffService } from './staff.service';
 import { CreateStaffDto } from './dto/create-staff.dto';
 import { UpdateStaffDto } from './dto/update-staff.dto';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/decorators/roles.decorator';
+import { UserRole } from 'src/common/role.enum';
 
 @Controller('staff')
 @ApiBearerAuth()
@@ -39,6 +43,27 @@ export class StaffController {
       Number(page),
       Number(limit),
     );
+  }
+
+  @ApiOperation({
+    summary: 'Get business information for the authenticated staff member',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Business information retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Business not found.',
+  })
+  @UseGuards(RolesGuard)
+  @Get('/business-info')
+  @Roles(UserRole.STAFF)
+  async findOneStaffBusiness(@Req() request) {
+    const staffId = request.user.entityId;
+    console.log('user id', staffId);
+    const business = await this.staffService.getStaffBusiness(staffId);
+    return business;
   }
 
   @Get(':id')
