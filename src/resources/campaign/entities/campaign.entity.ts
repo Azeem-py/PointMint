@@ -8,7 +8,9 @@ import {
   JoinTable,
   ManyToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
+import { Code } from 'src/resources/reward/entities/code.entity';
 
 @Entity('Campaigns')
 export class Campaign extends AbstractBaseEntity {
@@ -43,4 +45,7 @@ export class Campaign extends AbstractBaseEntity {
   @ManyToOne(() => Business, { cascade: false })
   @JoinColumn()
   business: Business;
+
+  @OneToMany(() => Code, (code) => code.campaign)
+  codes: Code[];
 }
