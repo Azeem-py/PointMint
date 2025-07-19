@@ -31,6 +31,7 @@ export class CampaignService {
   async findAllByBusiness(
     businessId: string,
     isActive?: boolean,
+    withRewards?: boolean,
     page: number = 1,
     limit: number | string = 10,
   ) {
@@ -38,35 +39,33 @@ export class CampaignService {
     const pageNum = Number(page) || 1;
     const limitNum = limit === 'all' ? 0 : Number(limit) || 10;
 
+    // Build where clause dynamically
+    const where: any = {
+      business: { id: businessId },
+      endDate: MoreThan(new Date()),
+    };
+    if (typeof isActive === 'boolean') {
+      where.isActive = isActive;
+    }
+
+    const relations: string[] = [];
+    if (withRewards) {
+      relations.push('rewards');
+    }
+
     let data: Campaign[], total: number;
 
     if (isAll) {
-      if (isActive) {
-        data = await this.campaignRepository.find({
-          where: {
-            business: { id: businessId },
-            isActive,
-            endDate: MoreThan(new Date()),
-          },
-          order: { created_at: 'DESC' },
-        });
-        total = data.length;
-      } else {
-        data = await this.campaignRepository.find({
-          where: {
-            business: { id: businessId },
-          },
-          order: { created_at: 'DESC' },
-        });
-        total = data.length;
-      }
+      data = await this.campaignRepository.find({
+        where,
+        relations,
+        order: { created_at: 'DESC' },
+      });
+      total = data.length;
     } else {
       [data, total] = await this.campaignRepository.findAndCount({
-        where: {
-          business: { id: businessId },
-          endDate: MoreThan(new Date()),
-        },
-        relations: ['rewards'],
+        where,
+        relations,
         order: { created_at: 'DESC' },
         skip: (pageNum - 1) * limitNum,
         take: limitNum,
@@ -81,6 +80,13 @@ export class CampaignService {
       nextPage: isAll ? null : nextPage,
       total,
     };
+  }
+
+  async getCamapaignRewards(campaignId: string) {
+    const rewards = this.campaignRepository.find({
+      where: { id: campaignId },
+      relations: ['rewards'],
+    });
   }
 
   async findOne(id: string) {

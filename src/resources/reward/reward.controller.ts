@@ -48,6 +48,7 @@ export class RewardController {
   findAllByBusiness(
     @Req() request,
     @Query('businessId') businessId: string,
+    @Query('campaignId') campaignId: string,
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
   ) {

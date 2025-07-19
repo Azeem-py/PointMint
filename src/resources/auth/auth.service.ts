@@ -48,4 +48,49 @@ export class AuthService {
   async createLogin(payload: createTokenInterface) {
     return this.createToken({ ...payload });
   }
+
+  async refreshAccessToken(refreshToken: string) {
+    try {
+      const payload = this.jwtService.verify(refreshToken);
+
+      const user = await this.userRepository.findOne({
+        where: { id: payload.sub },
+        relations: ['business', 'staff'],
+      });
+
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      // Determine entityId based on user role
+      let entityId;
+      if (user.role === UserRole.ADMIN) {
+        entityId = user.business?.id;
+      } else if (user.role === UserRole.STAFF) {
+        entityId = user.staff?.id;
+      }
+
+      // Create new token payload
+      const tokenPayload: createTokenInterface = {
+        sub: user.id,
+        role: user.role,
+        email: user.email,
+        entityId,
+      };
+
+      const newAccessToken = this.jwtService.sign(tokenPayload, {
+        expiresIn: '30m',
+      });
+      const newRefreshToken = this.jwtService.sign(tokenPayload, {
+        expiresIn: '7d',
+      });
+
+      return {
+        accessToken: newAccessToken,
+        refreshToken: newRefreshToken,
+      };
+    } catch (error) {
+      throw new Error('Invalid refresh token');
+    }
+  }
 }

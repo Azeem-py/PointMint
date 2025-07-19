@@ -84,6 +84,7 @@ export class CampaignController {
     @Req() request,
     @Query('businessId') businessId: string,
     @Query('isActive') isActive: boolean,
+    @Query('withRewards') withRewards: boolean = false,
     @Query('page') page: number = 1,
     @Query('limit') limit: string | number = 10,
   ) {
@@ -91,6 +92,7 @@ export class CampaignController {
     return this.campaignService.findAllByBusiness(
       businessId || userId,
       isActive,
+      withRewards,
       page,
       limit,
     );

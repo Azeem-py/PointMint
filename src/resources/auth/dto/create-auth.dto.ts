@@ -26,3 +26,12 @@ export class CreateAuthDto {
   @IsOptional()
   role?: UserRole;
 }
+
+export class RefreshAuthDto {
+  @ApiProperty({
+    example: '348njdfj309932038df3029302',
+    description: 'Refresh token',
+  })
+  @IsString()
+  refreshToken: string;
+}

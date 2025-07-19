@@ -1,6 +1,6 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { CreateAuthDto } from './dto/create-auth.dto';
+import { CreateAuthDto, RefreshAuthDto } from './dto/create-auth.dto';
 import { UsersService } from '../users/users.service';
 import { ErrorFactory } from 'src/common/errors/error.factory';
 import { Public } from 'src/common/decorators/public.decorator';
@@ -54,6 +54,22 @@ export class AuthController {
       email,
       entityId,
     });
+  }
+
+  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiResponse({
+    status: 200,
+    description: 'Access token refreshed successfully.',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid refresh token.' })
+  @Public()
+  @Post('refresh')
+  async refreshToken(@Body() payload: RefreshAuthDto) {
+    try {
+      return await this.authService.refreshAccessToken(payload.refreshToken);
+    } catch (error) {
+      throw ErrorFactory.invalidCredentials();
+    }
   }
 
   async staffLogin(@Body() payload: CreateAuthDto) {
