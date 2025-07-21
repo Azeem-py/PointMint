@@ -100,6 +100,11 @@ export class RewardService {
     return nanoid(length).toUpperCase();
   }
 
+  async checkCodeExist(code: string): Promise<boolean> {
+    const exist = await this.codeRepository.exists({ where: { code } });
+    return exist;
+  }
+
   async createCode(payload: CreateCodeDto, staff: Staff) {
     const { campaignId, rewardId, type } = payload;
     let code: Code;
@@ -143,7 +148,18 @@ export class RewardService {
 
       code = this.codeRepository.create({ ...payload, campaign, staff });
     }
-    const generatedCode = this.generateCode();
+    let generatedCode: string;
+    let codeExist: boolean;
+    let attempts = 0;
+    const maxAttempts = 5;
+    do {
+      generatedCode = this.generateCode();
+      codeExist = await this.checkCodeExist(generatedCode);
+      attempts++;
+    } while (codeExist && attempts < maxAttempts);
+    if (codeExist) {
+      throw new Error('Failed to generate a unique code after 5 attempts');
+    }
     code.code = generatedCode;
     await this.codeRepository.save(code);
 

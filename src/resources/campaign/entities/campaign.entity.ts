@@ -11,6 +11,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Code } from '../../reward/entities/code.entity';
+import { CampaignParticipant } from './participant.entity';
 
 @Entity('Campaigns')
 export class Campaign extends AbstractBaseEntity {
@@ -48,4 +49,7 @@ export class Campaign extends AbstractBaseEntity {
 
   @OneToMany(() => Code, (code) => code.campaign)
   codes: Code[];
+
+  @OneToMany(() => CampaignParticipant, (participant) => participant.campaign)
+  participants: CampaignParticipant[];
 }
