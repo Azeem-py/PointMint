@@ -17,4 +17,5 @@ export const ErrorFactory = {
     new BadRequestException(
       'Sorry, something happened while fetching your campaign',
     ),
+  staffNotFound: () => new NotFoundException('Staff not found'),
 };

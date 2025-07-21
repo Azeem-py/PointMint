@@ -1,4 +1,4 @@
-import { AbstractBaseEntity } from 'src/database/entities/base.entity';
+import { AbstractBaseEntity } from '../../../database/entities/base.entity';
 import { Campaign } from '../../campaign/entities/campaign.entity';
 import {
   Column,
@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { CodeType } from '../enum/code-type.enum';
 import { Reward } from './reward.entity';
+import { Staff } from '../../staff/entities/staff.entity';
 
 @Entity('Codes')
 export class Code extends AbstractBaseEntity {
@@ -28,6 +29,15 @@ export class Code extends AbstractBaseEntity {
   @Column({ type: 'integer' })
   maxUsage: number;
 
+  @Column({ type: 'varchar', length: 8, unique: true })
+  code: string;
+
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   expires: Date;
+
+  @Column({ type: 'boolean', default: true })
+  isActive: boolean;
+
+  @ManyToOne(() => Staff, (staff) => staff.codes)
+  staff: Staff;
 }

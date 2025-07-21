@@ -10,7 +10,7 @@ import {
   JoinColumn,
   OneToMany,
 } from 'typeorm';
-import { Code } from 'src/resources/reward/entities/code.entity';
+import { Code } from '../../reward/entities/code.entity';
 
 @Entity('Campaigns')
 export class Campaign extends AbstractBaseEntity {
