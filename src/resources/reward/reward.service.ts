@@ -200,7 +200,7 @@ export class RewardService {
   async getCampaignAndCode(campaignId: string, code: string) {
     const campaign = await this.campaignRepository.findOne({
       where: { id: campaignId },
-      relations: ['codes', 'participants'],
+      relations: ['codes', 'participants', 'codes.reward'],
     });
 
     return campaign;
@@ -211,6 +211,8 @@ export class RewardService {
     const { points, reward } = code;
 
     let message: string;
+
+    console.log(points, reward);
 
     if (points) {
       participant.balance += points;
@@ -225,7 +227,7 @@ export class RewardService {
 
     code.usage += 1;
     await this.codeRepository.save(code);
-
+    console.log({ message, balance: participant.balance });
     return { message, balance: participant.balance };
   }
 }
