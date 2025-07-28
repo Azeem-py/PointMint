@@ -2,16 +2,16 @@ import { Controller, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateAuthDto, RefreshAuthDto } from './dto/create-auth.dto';
 import { UsersService } from '../users/users.service';
-import { ErrorFactory } from 'src/common/errors/error.factory';
-import { Public } from 'src/common/decorators/public.decorator';
-import { RolesGuard } from 'src/common/guards/roles.guard';
+import { ErrorFactory } from '../../common/errors/error.factory';
+import { Public } from '../../common/decorators/public.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import {
   ApiTags,
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import { UserRole } from 'src/common/role.enum';
+import { UserRole } from '../../common/role.enum';
 
 @ApiTags('auth')
 @ApiBearerAuth()
@@ -48,6 +48,7 @@ export class AuthController {
     if (user.role === UserRole.ADMIN) entityId = user.business.id;
     else if (user.role === UserRole.STAFF) entityId = user.staff.id;
 
+    console.log('entity Id', entityId);
     return this.authService.createLogin({
       sub: id,
       role,

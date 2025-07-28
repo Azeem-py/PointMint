@@ -4,8 +4,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { HashService } from 'src/common/hash/hash.service';
-import { UserRole } from 'src/common/role.enum';
+import { HashService } from '../../common/hash/hash.service';
+import { UserRole } from '../../common/role.enum';
 import { Business } from '../business/entities/business.entity';
 import { CreateStaffDto } from '../staff/dto/create-staff.dto';
 

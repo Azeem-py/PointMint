@@ -12,8 +12,7 @@ import { UsersService } from './users.service';
 import { CreateBusinessUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ErrorFactory } from '../../common/errors/error.factory';
-import { UserRole } from 'src/common/role.enum';
-import { Public } from 'src/common/decorators/public.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import {
   ApiTags,
   ApiOperation,

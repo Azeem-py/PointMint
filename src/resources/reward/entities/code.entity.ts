@@ -11,6 +11,7 @@ import {
 import { CodeType } from '../enum/code-type.enum';
 import { Reward } from './reward.entity';
 import { Staff } from '../../staff/entities/staff.entity';
+import { Activity } from './activity.entity';
 
 @Entity('Codes')
 export class Code extends AbstractBaseEntity {
@@ -29,6 +30,9 @@ export class Code extends AbstractBaseEntity {
   @Column({ type: 'integer' })
   maxUsage: number;
 
+  @Column({ type: 'integer', default: 0 })
+  usage: number;
+
   @Column({ type: 'varchar', length: 8, unique: true })
   code: string;
 
@@ -40,4 +44,7 @@ export class Code extends AbstractBaseEntity {
 
   @ManyToOne(() => Staff, (staff) => staff.codes)
   staff: Staff;
+
+  @OneToMany(() => Activity, (activity) => activity.code)
+  activities: Activity[];
 }

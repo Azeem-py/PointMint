@@ -13,7 +13,7 @@ import { CampaignService } from './campaign.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { BusinessService } from '../business/business.service';
-import { ErrorFactory } from 'src/common/errors/error.factory';
+import { ErrorFactory } from '../../common/errors/error.factory';
 import {
   ApiOperation,
   ApiResponse,
@@ -21,8 +21,10 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
-import { Public } from 'src/common/decorators/public.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { Campaign } from './entities/campaign.entity';
+import { CampaignParticipantDto } from './dto/participant/create-participant.dto';
+import { ParticipantService } from './participant/participant.service';
 
 @Controller('campaign')
 @ApiBearerAuth()
@@ -30,6 +32,7 @@ export class CampaignController {
   constructor(
     private readonly campaignService: CampaignService,
     private readonly businessService: BusinessService,
+    private readonly participantService: ParticipantService,
   ) {}
 
   @ApiOperation({ summary: 'Create a new campaign' })
@@ -96,6 +99,26 @@ export class CampaignController {
       page,
       limit,
     );
+  }
+
+  //PARTICIPANTS
+  @ApiOperation({ summary: 'Add a participant to a campaign' })
+  @ApiResponse({ status: 201, description: 'Participant added successfully.' })
+  @ApiResponse({ status: 404, description: 'Campaign not found.' })
+  @ApiBody({ type: CampaignParticipantDto })
+  @Public()
+  @Post('participant')
+  async addParticipant(@Body() payload: CampaignParticipantDto) {
+    console.log(payload);
+    const { campaignId } = payload;
+    const campaign = await this.campaignService.findOne(campaignId, true);
+    if (!campaign) throw ErrorFactory.campaignNotFound();
+    const participant = await this.participantService.addNewParticipant(
+      payload,
+      campaign,
+    );
+
+    return participant;
   }
 
   @ApiOperation({ summary: 'Get a campaign by its ID' })

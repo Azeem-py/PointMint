@@ -1,5 +1,5 @@
 import { IsEmail, IsEnum, IsOptional, IsString } from 'class-validator';
-import { UserRole } from 'src/common/role.enum';
+import { UserRole } from '../../../common/role.enum';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateAuthDto {
@@ -24,7 +24,7 @@ export class CreateAuthDto {
   })
   @IsEnum(UserRole)
   @IsOptional()
-  role?: UserRole;
+  role: UserRole;
 }
 
 export class RefreshAuthDto {

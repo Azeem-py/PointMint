@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../users/entities/user.entity';
 import { Repository } from 'typeorm';
-import { HashService } from 'src/common/hash/hash.service';
-import { createTokenInterface } from 'src/common/types/auth.interface';
+import { HashService } from '../../common/hash/hash.service';
+import { createTokenInterface } from '../../common/types/auth.interface';
 import { JwtService } from '@nestjs/jwt';
-import { UserRole } from 'src/common/role.enum';
+import { UserRole } from '../../common/role.enum';
 
 @Injectable()
 export class AuthService {
@@ -28,14 +28,18 @@ export class AuthService {
     return isPasswordCorrect;
   }
 
-  createToken(payload: createTokenInterface) {
+  createToken(
+    payload: createTokenInterface,
+    accessTokenExpiry?: string,
+    refreshTokenExpiry?: string,
+  ) {
     if (payload) {
       const accessToken = this.jwtService.sign(payload, {
-        expiresIn: '30m',
+        expiresIn: accessTokenExpiry || '30m',
       });
 
       const refreshToken = this.jwtService.sign(payload, {
-        expiresIn: '7d',
+        expiresIn: refreshTokenExpiry || '7d',
       });
 
       return {

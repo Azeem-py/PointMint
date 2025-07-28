@@ -89,10 +89,12 @@ export class CampaignService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, includeParticipants: boolean = false) {
+    const relations = ['rewards', 'business'];
+    includeParticipants && relations.push('participants');
     const campaign = await this.campaignRepository.findOne({
       where: { id },
-      relations: ['rewards', 'business'],
+      relations,
     });
     return campaign;
   }

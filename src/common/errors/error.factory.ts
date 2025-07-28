@@ -1,21 +1,84 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
+import { AppException } from './app.exception';
 
 export const ErrorFactory = {
-  userNotFound: () => new NotFoundException('User not found'),
+  userNotFound: () =>
+    new AppException('User not found', HttpStatus.NOT_FOUND, 'USER_NOT_FOUND'),
+
   passwordsFieldMismatch: () =>
-    new BadRequestException('Password fields do not match'),
-  existingEmail: () => new BadRequestException('This email has been used'),
+    new AppException(
+      'Password fields do not match',
+      HttpStatus.BAD_REQUEST,
+      'PASSWORD_MISMATCH',
+    ),
+
+  existingEmail: () =>
+    new AppException(
+      'This email has been used',
+      HttpStatus.CONFLICT,
+      'EMAIL_EXISTS',
+    ),
+
   invalidCredentials: () =>
-    new BadRequestException('Invalid email or password'),
+    new AppException(
+      'Invalid email or password',
+      HttpStatus.BAD_REQUEST,
+      'INVALID_CREDENTIALS',
+    ),
+
   permissionError: () =>
-    new BadRequestException("You don't permisison to get an API Key"),
+    new AppException(
+      "You don't have permission to get an API Key",
+      HttpStatus.FORBIDDEN,
+      'NO_API_PERMISSION',
+    ),
+
   businessError: () =>
-    new BadRequestException(
-      'Sorry, something happened while fetching your business',
+    new AppException(
+      'Error fetching your business',
+      HttpStatus.BAD_REQUEST,
+      'BUSINESS_FETCH_FAILED',
     ),
+
   campaignError: () =>
-    new BadRequestException(
-      'Sorry, something happened while fetching your campaign',
+    new AppException(
+      'Error fetching your campaign',
+      HttpStatus.BAD_REQUEST,
+      'CAMPAIGN_FETCH_FAILED',
     ),
-  staffNotFound: () => new NotFoundException('Staff not found'),
+
+  campaignNotFound: () =>
+    new AppException(
+      'Campaign not found',
+      HttpStatus.NOT_FOUND,
+      'CAMPAIGN_NOT_FOUND',
+    ),
+
+  codeNotFound: () =>
+    new AppException(
+      'Code does not exist or has expired',
+      HttpStatus.NOT_FOUND,
+      'CODE_NOT_FOUND',
+    ),
+
+  staffNotFound: () =>
+    new AppException(
+      'Staff not found',
+      HttpStatus.NOT_FOUND,
+      'STAFF_NOT_FOUND',
+    ),
+
+  insufficientBalance: () =>
+    new AppException(
+      'Insufficient balance to redeem reward',
+      HttpStatus.UNPROCESSABLE_ENTITY,
+      'INSUFFICIENT_BALANCE',
+    ),
+
+  maxCodeUsage: () =>
+    new AppException(
+      'Code usage has been maxed ',
+      HttpStatus.UNPROCESSABLE_ENTITY,
+      'MAX_CODE_USAGE',
+    ),
 };

@@ -6,7 +6,7 @@ import {
   IsString,
   MinLength,
 } from 'class-validator';
-import { UserRole } from 'src/common/role.enum';
+import { UserRole } from '../../../common/role.enum';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateBusinessUserDto {

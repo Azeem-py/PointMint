@@ -4,11 +4,10 @@ import { AuthController } from './auth.controller';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { UsersService } from '../users/users.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../users/entities/user.entity';
-import { HashService } from 'src/common/hash/hash.service';
-import { JwtStrategy } from 'src/common/strategies/jwt.strategy';
+import { HashService } from '../../common/hash/hash.service';
+import { JwtStrategy } from '../../common/strategies/jwt.strategy';
 import { UsersModule } from '../users/users.module';
 
 @Module({
@@ -29,5 +28,6 @@ import { UsersModule } from '../users/users.module';
   ],
   controllers: [AuthController],
   providers: [AuthService, HashService, JwtStrategy],
+  exports: [AuthService],
 })
 export class AuthModule {}

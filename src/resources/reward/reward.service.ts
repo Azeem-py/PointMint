@@ -11,6 +11,8 @@ import { CodeType } from './enum/code-type.enum';
 import { Campaign } from '../campaign/entities/campaign.entity';
 import { Staff } from '../staff/entities/staff.entity';
 import { nanoid } from 'nanoid';
+import { Activity } from './entities/activity.entity';
+import { CampaignParticipant } from '../campaign/entities/participant.entity';
 
 @Injectable()
 export class RewardService {
@@ -21,6 +23,10 @@ export class RewardService {
     private codeRepository: Repository<Code>,
     @InjectRepository(Campaign)
     private campaignRepository: Repository<Campaign>,
+    @InjectRepository(Activity)
+    private activityRepository: Repository<Activity>,
+    @InjectRepository(CampaignParticipant)
+    private participantRepository: Repository<CampaignParticipant>,
   ) {}
 
   async create(createRewardDto: CreateRewardDto, business: Business) {
@@ -185,5 +191,41 @@ export class RewardService {
       nextPage,
       total,
     };
+  }
+
+  async findCode(code: string) {
+    return this.codeRepository.findOne({ where: { code } });
+  }
+
+  async getCampaignAndCode(campaignId: string, code: string) {
+    const campaign = await this.campaignRepository.findOne({
+      where: { id: campaignId },
+      relations: ['codes', 'participants'],
+    });
+
+    return campaign;
+  }
+
+  async redeemCode(participant: CampaignParticipant, code: Code) {
+    const activity = this.activityRepository.create({ code, participant });
+    const { points, reward } = code;
+
+    let message: string;
+
+    if (points) {
+      participant.balance += points;
+      message = `You have been rewarded ${points} point`;
+    } else if (reward) {
+      participant.balance -= reward.requiredPoints;
+      message = `You have successfully redeemed ${reward.name}`;
+    }
+
+    await this.activityRepository.save(activity);
+    await this.participantRepository.save(participant);
+
+    code.usage += 1;
+    await this.codeRepository.save(code);
+
+    return { message, balance: participant.balance };
   }
 }
