@@ -178,7 +178,7 @@ export class RewardService {
 
     const [data, total] = await this.codeRepository.findAndCount({
       where: { staff: { id: staffId } },
-      relations: ['campaign'],
+      relations: ['campaign', 'reward'],
       skip: (pageNum - 1) * limitNum,
       take: limitNum,
     });
