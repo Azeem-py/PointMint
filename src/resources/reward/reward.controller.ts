@@ -209,7 +209,7 @@ export class RewardController {
     }
 
     const response = await this.rewardService.redeemCode(participant, Code);
-    console.log(response);
+
     return response;
   }
 }

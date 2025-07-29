@@ -4,6 +4,7 @@ import { UpdateStaffDto } from './dto/update-staff.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Staff } from './entities/staff.entity';
 import { Repository } from 'typeorm';
+import { CodeType } from '../reward/enum/code-type.enum';
 
 @Injectable()
 export class StaffService {
@@ -47,6 +48,51 @@ export class StaffService {
   async findOne(id: string) {
     const staff = await this.staffRepository.findOne({ where: { id } });
     return staff;
+  }
+
+  async dashboardSummary(id: string) {
+    const staff = await this.staffRepository.findOne({
+      where: { id },
+      relations: ['codes', 'codes.activities', 'codes.reward'],
+    });
+
+    const totalCodes = staff.codes.length;
+
+    const activeCodes = staff.codes.map(
+      (code) => code.isActive && code.expires >= new Date(),
+    ).length;
+
+    let transactions: number = 0;
+    let pointEarned: number = 0;
+    let pointRedeemed: number = 0;
+
+    staff.codes.forEach((code) => {
+      const activities = code.activities;
+      const activitiesLength = activities.length;
+      if (activitiesLength) {
+        transactions += activitiesLength;
+        activities.forEach(() => {
+          const type = code.type;
+
+          if (type === CodeType.EARN) {
+            pointEarned += code.points;
+          } else if (type === CodeType.REDEEM) {
+            pointRedeemed += code.reward.requiredPoints;
+          }
+        });
+      }
+    });
+
+    const netImpact: number = pointEarned - pointRedeemed;
+
+    return {
+      totalCodes,
+      activeCodes,
+      transactions,
+      pointEarned,
+      pointRedeemed,
+      netImpact,
+    };
   }
 
   update(id: number, updateStaffDto: UpdateStaffDto) {

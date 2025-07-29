@@ -20,10 +20,12 @@ import { UserRole } from '../../common/role.enum';
 
 @Controller('staff')
 @ApiBearerAuth()
+@UseGuards(RolesGuard)
 export class StaffController {
   constructor(private readonly staffService: StaffService) {}
 
   @Post()
+  @Roles(UserRole.ADMIN)
   create(@Body() createStaffDto: CreateStaffDto) {
     return this.staffService.create(createStaffDto);
   }
@@ -32,6 +34,7 @@ export class StaffController {
   @ApiResponse({ status: 200, description: 'List of staff members.' })
   @ApiResponse({ status: 404, description: 'Business not found.' })
   @Get('business')
+  @Roles(UserRole.ADMIN)
   findBusinessStaff(
     @Req() request,
     @Query('page') page: number = 1,
@@ -56,14 +59,20 @@ export class StaffController {
     status: 404,
     description: 'Business not found.',
   })
-  @UseGuards(RolesGuard)
   @Get('/business-info')
   @Roles(UserRole.STAFF)
   async findOneStaffBusiness(@Req() request) {
     const staffId = request.user.entityId;
-    console.log('user id', staffId);
     const business = await this.staffService.getStaffBusiness(staffId);
     return business;
+  }
+
+  @Get('/summary')
+  @Roles(UserRole.STAFF)
+  async getStaffSummary(@Req() request) {
+    const staffId = request.user.entityId;
+    const summary = await this.staffService.dashboardSummary(staffId);
+    return summary;
   }
 
   @Get(':id')
