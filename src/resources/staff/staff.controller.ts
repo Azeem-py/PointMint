@@ -75,6 +75,14 @@ export class StaffController {
     return summary;
   }
 
+  @Get('/analytics')
+  @Roles(UserRole.STAFF)
+  async getStaffAnalytics(@Req() request) {
+    const staffId = request.user.entityId;
+    const summary = await this.staffService.analytics(staffId);
+    return summary;
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.staffService.findOne(id);

@@ -95,6 +95,51 @@ export class StaffService {
     };
   }
 
+  async analytics(id: string) {
+    const staff = await this.staffRepository.findOne({
+      where: { id },
+      relations: ['codes', 'codes.activities', 'codes.reward'],
+    });
+
+    const codes = staff.codes;
+
+    let earningCodes: number = 0;
+    let redemptionCodes: number = 0;
+    let pointsEarned: number = 0;
+    let pointsRedeemed: number = 0;
+    let earningCodeUse: number = 0;
+    let redemptionCodeUse: number = 0;
+
+    codes.forEach((code) => {
+      const { type, usage, reward, points } = code;
+
+      if (type === CodeType.EARN) {
+        earningCodes += 1;
+        if (usage) {
+          earningCodeUse += usage;
+          const pointsEarnedWithCode = usage * points;
+          pointsEarned += pointsEarnedWithCode;
+        }
+      } else if (type === CodeType.REDEEM) {
+        redemptionCodes += 1;
+        if (usage) {
+          redemptionCodeUse += usage;
+          const pointsRedeemedWithCode = usage * reward.requiredPoints;
+          pointsRedeemed += pointsRedeemedWithCode;
+        }
+      }
+    });
+
+    return {
+      earningCodes,
+      redemptionCodes,
+      redemptionCodeUse,
+      pointsEarned,
+      pointsRedeemed,
+      earningCodeUse,
+    };
+  }
+
   update(id: number, updateStaffDto: UpdateStaffDto) {
     return `This action updates a #${id} staff`;
   }
