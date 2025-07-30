@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Business } from '../business/entities/business.entity';
 import { Reward } from '../reward/entities/reward.entity';
 import { RewardService } from '../reward/reward.service';
+import { CodeType } from '../reward/enum/code-type.enum';
 
 @Injectable()
 export class CampaignService {
@@ -97,6 +98,35 @@ export class CampaignService {
       relations,
     });
     return campaign;
+  }
+
+  async analytics(businessId: string) {
+    const campaigns = await this.campaignRepository.find({
+      where: { business: { id: businessId } },
+      relations: ['codes', 'participants'],
+    });
+
+    const totalCampaign: number = campaigns.length || 0;
+    let activeCampaign: number = 0;
+    let totalRedeem: number = 0;
+    let customers: number = 0;
+
+    campaigns.forEach((campaign) => {
+      if (campaign.isActive && campaign.endDate >= new Date()) {
+        activeCampaign++;
+      }
+      const campaignParticipants = campaign.participants.length || 0;
+      customers += campaignParticipants;
+      const { codes } = campaign;
+      codes.forEach((code) => {
+        if (code.type === CodeType.REDEEM) {
+          const usage = code.usage || 0;
+          totalRedeem += usage;
+        }
+      });
+    });
+
+    return { totalCampaign, activeCampaign, totalRedeem, customers };
   }
 
   update(id: number, updateCampaignDto: UpdateCampaignDto) {

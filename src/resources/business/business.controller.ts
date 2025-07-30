@@ -48,6 +48,13 @@ export class BusinessController {
     return this.businessService.findBusinessFromStaff(staffId);
   }
 
+  @Get('/summary')
+  async summary(@Req() request) {
+    const businessId: string = request.user.entityId;
+    const summary = await this.businessService.summary(businessId);
+    return summary;
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.businessService.findOne(id);

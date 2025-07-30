@@ -109,7 +109,6 @@ export class CampaignController {
   @Public()
   @Post('participant')
   async addParticipant(@Body() payload: CampaignParticipantDto) {
-    console.log(payload);
     const { campaignId } = payload;
     const campaign = await this.campaignService.findOne(campaignId, true);
     if (!campaign) throw ErrorFactory.campaignNotFound();
@@ -119,6 +118,13 @@ export class CampaignController {
     );
 
     return participant;
+  }
+
+  @Get('/analytics')
+  async analytics(@Req() request) {
+    const businessId: string = request.user.entityId;
+    const analytics = await this.campaignService.analytics(businessId);
+    return analytics;
   }
 
   @ApiOperation({ summary: 'Get a campaign by its ID' })
