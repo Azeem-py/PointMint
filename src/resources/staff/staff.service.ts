@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Staff } from './entities/staff.entity';
 import { Repository } from 'typeorm';
 import { CodeType } from '../reward/enum/code-type.enum';
+import { Activity } from '../reward/entities/activity.entity';
 
 @Injectable()
 export class StaffService {
@@ -98,7 +99,12 @@ export class StaffService {
   async analytics(id: string) {
     const staff = await this.staffRepository.findOne({
       where: { id },
-      relations: ['codes', 'codes.activities', 'codes.reward'],
+      relations: [
+        'codes',
+        'codes.activities',
+        'codes.reward',
+        'codes.campaign',
+      ],
     });
 
     const codes = staff.codes;
@@ -110,8 +116,12 @@ export class StaffService {
     let earningCodeUse: number = 0;
     let redemptionCodeUse: number = 0;
 
+    const allActivities: Activity[] = [];
+
     codes.forEach((code) => {
-      const { type, usage, reward, points } = code;
+      const { type, usage, reward, points, activities } = code;
+
+      allActivities.push(...activities);
 
       if (type === CodeType.EARN) {
         earningCodes += 1;
@@ -130,6 +140,29 @@ export class StaffService {
       }
     });
 
+    allActivities.sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    );
+
+    const recentActivities = allActivities.slice(0, 10).map((activity) => {
+      const parentCode = codes.find((code) =>
+        code.activities.find((a) => a.id === activity.id),
+      );
+
+      const parentCodeCopy = { ...parentCode };
+      delete parentCodeCopy.activities;
+      return {
+        ...activity,
+        code: parentCodeCopy,
+      };
+    });
+
+    const topActiveCodes = codes
+      .slice()
+      .sort((a, b) => (b.activities?.length || 0) - (a.activities?.length || 0))
+      .slice(0, 10);
+
     return {
       earningCodes,
       redemptionCodes,
@@ -137,6 +170,8 @@ export class StaffService {
       pointsEarned,
       pointsRedeemed,
       earningCodeUse,
+      recentActivities,
+      topActiveCodes,
     };
   }
 
