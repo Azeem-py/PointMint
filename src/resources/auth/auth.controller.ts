@@ -48,13 +48,15 @@ export class AuthController {
     if (user.role === UserRole.ADMIN) entityId = user.business.id;
     else if (user.role === UserRole.STAFF) entityId = user.staff.id;
 
-    console.log('entity Id', entityId);
-    return this.authService.createLogin({
+    const auth = await this.authService.createLogin({
       sub: id,
       role,
       email,
       entityId,
     });
+
+    const name = role === UserRole.ADMIN ? user.business.name : user.staff.name;
+    return { auth, name, role };
   }
 
   @ApiOperation({ summary: 'Refresh access token' })

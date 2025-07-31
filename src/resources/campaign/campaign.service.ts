@@ -8,6 +8,7 @@ import { Business } from '../business/entities/business.entity';
 import { Reward } from '../reward/entities/reward.entity';
 import { RewardService } from '../reward/reward.service';
 import { CodeType } from '../reward/enum/code-type.enum';
+import { CampaignParticipant } from './entities/participant.entity';
 
 @Injectable()
 export class CampaignService {
@@ -103,7 +104,14 @@ export class CampaignService {
   async analytics(businessId: string) {
     const campaigns = await this.campaignRepository.find({
       where: { business: { id: businessId } },
-      relations: ['codes', 'participants'],
+      relations: [
+        'codes',
+        'participants',
+        'codes.activities',
+        'participants.activities',
+        'participants.activities.code',
+        'participants.campaign',
+      ],
     });
 
     const totalCampaign: number = campaigns.length || 0;
@@ -111,22 +119,123 @@ export class CampaignService {
     let totalRedeem: number = 0;
     let customers: number = 0;
 
+    // Track campaign performance for ranking
+    const campaignPerformance: Array<{
+      campaign: Campaign;
+      totalActivities: number;
+      redeemedRewards: number;
+    }> = [];
+
+    // Track participant performance for ranking
+    const participantPerformance: Array<{
+      participant: CampaignParticipant;
+      totalPoints: number;
+      redeemedRewards: number;
+    }> = [];
+
     campaigns.forEach((campaign) => {
       if (campaign.isActive && campaign.endDate >= new Date()) {
         activeCampaign++;
       }
       const campaignParticipants = campaign.participants.length || 0;
       customers += campaignParticipants;
+
+      let totalActivities = 0;
+      let redeemedRewards = 0;
+
       const { codes } = campaign;
       codes.forEach((code) => {
         if (code.type === CodeType.REDEEM) {
           const usage = code.usage || 0;
           totalRedeem += usage;
+          redeemedRewards += usage;
         }
+
+        // Count activities for this code
+        const codeActivities = code.activities?.length || 0;
+        totalActivities += codeActivities;
+      });
+
+      campaignPerformance.push({
+        campaign,
+        totalActivities,
+        redeemedRewards,
+      });
+
+      // Process participants for ranking
+      campaign.participants.forEach((participant) => {
+        console.log('activities', participant.activities);
+        let pointsEarned = 0;
+        let participantRedeemedRewards = 0;
+
+        // Calculate points earned from EARN activities only
+        participant.activities?.forEach((activity) => {
+          if (activity.code?.type === CodeType.EARN) {
+            // Add points earned from this earning activity
+            pointsEarned += activity.code.points || 0;
+          } else if (activity.code?.type === CodeType.REDEEM) {
+            // Count redeemed rewards (not points used)
+            participantRedeemedRewards++;
+          }
+        });
+
+        participantPerformance.push({
+          participant,
+          totalPoints: pointsEarned, // Total points earned from EARN activities
+          redeemedRewards: participantRedeemedRewards,
+        });
       });
     });
 
-    return { totalCampaign, activeCampaign, totalRedeem, customers };
+    const top10Campaigns = campaignPerformance
+      .sort((a, b) => {
+        if (a.totalActivities !== b.totalActivities) {
+          // Higher activities first
+          return b.totalActivities - a.totalActivities;
+        }
+        // If tied, higher redeemed rewards first
+        return b.redeemedRewards - a.redeemedRewards;
+      })
+      .slice(0, 10)
+      .map((item, index) => ({
+        rank: index + 1,
+        id: item.campaign.id,
+        name: item.campaign.name,
+        totalActivities: item.totalActivities,
+        redeemedRewards: item.redeemedRewards,
+        isActive: item.campaign.isActive && item.campaign.endDate >= new Date(),
+      }));
+
+    const topParticipants = participantPerformance
+      .sort((a, b) => {
+        if (a.totalPoints !== b.totalPoints) {
+          // Higher points first
+          return b.totalPoints - a.totalPoints;
+        }
+        // If tied, higher redeemed rewards first
+        return b.redeemedRewards - a.redeemedRewards;
+      })
+      .slice(0, 10)
+      .map((item, index) => {
+        const { participant, redeemedRewards, totalPoints } = item;
+        return {
+          rank: index + 1,
+          id: participant.id,
+          name: `${participant.name}-${participant.email}`,
+          campaignName: participant.campaign.name,
+          totalPoints: totalPoints,
+          redeemedRewards: redeemedRewards,
+        };
+      });
+
+    return {
+      totalCampaign,
+      activeCampaign,
+      totalRedeem,
+      customers,
+      top10Campaigns,
+      topParticipants,
+    };
   }
 
   update(id: number, updateCampaignDto: UpdateCampaignDto) {
