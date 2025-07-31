@@ -164,7 +164,6 @@ export class CampaignService {
 
       // Process participants for ranking
       campaign.participants.forEach((participant) => {
-        console.log('activities', participant.activities);
         let pointsEarned = 0;
         let participantRedeemedRewards = 0;
 

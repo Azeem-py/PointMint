@@ -29,7 +29,6 @@ export class BusinessService {
   }
 
   async findBusinessFromStaff(staffId: string) {
-    console.log(staffId);
     const business = await this.businessRepository
       .createQueryBuilder('business')
       .leftJoin('business.staffs', 'staff')

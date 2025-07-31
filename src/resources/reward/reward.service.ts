@@ -212,8 +212,6 @@ export class RewardService {
 
     let message: string;
 
-    console.log(points, reward);
-
     if (points) {
       participant.balance += points;
       message = `You have been rewarded ${points} point`;
@@ -227,7 +225,6 @@ export class RewardService {
 
     code.usage += 1;
     await this.codeRepository.save(code);
-    console.log({ message, balance: participant.balance });
     return { message, balance: participant.balance };
   }
 }

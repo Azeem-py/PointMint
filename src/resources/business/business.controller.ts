@@ -42,9 +42,7 @@ export class BusinessController {
   })
   @Get('/staff')
   async findOneStaffBusiness(@Req() request: Request) {
-    console.log('user ', request.user);
     const staffId = request.user.entityId; // Assuming this is the staff ID
-    console.log('user id', staffId);
     return this.businessService.findBusinessFromStaff(staffId);
   }
 

@@ -101,7 +101,6 @@ export class RewardController {
   async createCode(@Body() payload: CreateCodeDto, @Req() request) {
     try {
       const staffId = request.user.entityId;
-      console.log(staffId);
       const staff = await this.staffServive.findOne(staffId);
       if (!staff) throw ErrorFactory.staffNotFound();
       const code = await this.rewardService.createCode(payload, staff);
